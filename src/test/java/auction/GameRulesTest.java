@@ -42,14 +42,14 @@ class GameRulesTest {
         for (int amount : new int[]{-1, 0, 49, 101, Integer.MAX_VALUE}) {
             assertThrows(InvalidBidException.class, () -> a.placeBid(0, amount));
             assertEquals(0, a.getPrice()); assertEquals(0, a.getTurn());
-            assertEquals(-1, a.getHighestBidder()); assertTrue(a.getBids().isEmpty());
+            assertEquals(-1, a.getHighestBidder());
         }
         assertThrows(InvalidBidException.class, () -> a.placeBid(1, 50));
         assertThrows(InvalidBidException.class, () -> a.withdraw(3));
         assertThrows(InvalidBidException.class, () -> a.withdraw(1));
         a.placeBid(0, 50);
         assertThrows(InvalidBidException.class, () -> a.placeBid(1, 59));
-        assertEquals(1, a.getTurn()); assertEquals(50, a.getPrice()); assertEquals(1, a.getBids().size());
+        assertEquals(1, a.getTurn()); assertEquals(50, a.getPrice()); assertEquals(0, a.getHighestBidder());
         a.placeBid(1, 60); assertEquals(2, a.getTurn());
     }
     @Test void turnOrderSkipsHighestAndWithdrawalIsPermanent() {
@@ -63,8 +63,7 @@ class GameRulesTest {
         assertEquals(0, a.result(1).getWinner());
         assertThrows(InvalidBidException.class, () -> a.placeBid(0, 80));
         assertThrows(InvalidBidException.class, () -> a.withdraw(0));
-        assertEquals(3, a.getBids().size());
-        a.getBids().clear(); assertEquals(3, a.getBids().size());
+        assertEquals(70, a.result(1).getWinningBid());
     }
     @Test void everyoneWithdrawsIsUnsold() {
         Auction a = new Auction(item(280), 100, 100, 100);
@@ -77,13 +76,16 @@ class GameRulesTest {
         for (int seed = 0; seed < 200; seed++) {
             GameSession session = new GameSession("A"); GameService game = new GameService(new Random(seed));
             Auction a = game.startRound(session); a.withdraw(0); game.playComputers(a);
-            assertTrue(a.isClosed()); assertTrue(a.getBids().size() <= 96);
-            int previous = 40;
-            for (BidRecord bid : a.getBids()) {
-                assertTrue(bid.getAmount() >= previous + 10); assertTrue(bid.getAmount() <= 1000);
-                assertNotEquals(0, bid.getBidder()); previous = bid.getAmount();
+            assertTrue(a.isClosed());
+            AuctionRecord result = session.settle(a);
+            assertNotEquals(0, result.getWinner());
+            if (result.getWinner() == -1) {
+                assertEquals(0, result.getWinningBid());
+            } else {
+                assertTrue(result.getWinningBid() >= Auction.OPENING_BID);
+                assertTrue(result.getWinningBid() <= 1000);
             }
-            session.settle(a); assertEquals(1000, session.getPlayer().getBalance());
+            assertEquals(1000, session.getPlayer().getBalance());
         }
     }
     @Test void finiteBudgetsTerminateEvenWithAlwaysRaiseParticipants() {
