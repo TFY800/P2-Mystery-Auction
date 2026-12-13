@@ -159,5 +159,12 @@ class GameRulesTest {
         }
         assertTrue(new ItemClues("Case", 1, 1, 2, "wood", 1).guideValue()
                 > new ItemClues("Case", 1, 1, 1, "wood", 1).guideValue());
+        AuctionItem highestValueItem = new AuctionItem(
+                new ItemClues("Case", 3, 20, 100, "brass", 5), "Toy");
+        Auction auction = new Auction(highestValueItem, 1000, 1000, 1000);
+        auction.withdraw(0);
+        auction.withdraw(1);
+        auction.withdraw(2);
+        assertEquals(600, auction.result(1).getResaleValue());
     }
 }

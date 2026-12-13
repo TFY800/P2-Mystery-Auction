@@ -16,7 +16,7 @@ Mystery Auction gives players a short decision-making game about evaluating inco
 8. Money is not deducted on every bid. Only a player victory triggers payment and automatic resale. Apply settlement exactly once.
 9. Profit = appraisal value - winning bid. New balance = old balance + profit. Computer victories and unsold lots leave the player's money unchanged.
 10. End after 10 rounds, or early when the player cannot afford the minimum legal opening bid. Record the final score once.
-11. Save only after a completed round. Persist the next round number, player and history. Resume without replaying settled rounds.
+11. Save between rounds, including before the first round. Store the next round number, player and history. Loading checks the history and resumes at the next round with the saved balance.
 
 ## Requirement mapping (implemented)
 
@@ -26,7 +26,7 @@ Mystery Auction gives players a short decision-making game about evaluating inco
 | Abstraction | BiddingStrategy interface |
 | Inheritance and runtime polymorphism | Two strategy implementations invoked through the interface; custom exception extends RuntimeException |
 | Relationships and multiplicities | Session/player/history; auction/item/bidders/bids |
-| Generic collections | List of auction records and bidders |
+| Generic collections | Lists of auction records, bids and leaderboard entries |
 | Sorting | History by profit; leaderboard by final balance |
 | Validation and custom exception | InvalidBidException; malformed console input handled separately |
 | Persistence | Save and restore game data; resource-safe file handling |

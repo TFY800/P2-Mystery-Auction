@@ -29,7 +29,7 @@ public class Auction {
     }
     public void placeBid(int bidder, int amount) {
         validateActor(bidder);
-        if ((long) amount < minimumBidLong()) throw new InvalidBidException("Bid increase is too small.");
+        if (amount < getMinimumBid()) throw new InvalidBidException("Bid increase is too small.");
         if (amount > budgets[bidder]) throw new InvalidBidException("Insufficient funds.");
         bids.add(new BidRecord(bidder, amount));
         price = amount;
@@ -41,8 +41,11 @@ public class Auction {
         withdrawn[bidder] = true; advance();
     }
     private void advance() {
-        for (int offset = 1; offset <= withdrawn.length; offset++) {
-            int nextBidder = (turn + offset) % withdrawn.length;
+        int bidderCount = withdrawn.length;
+        int nextBidder = turn;
+
+        for (int checked = 0; checked < bidderCount; checked++) {
+            nextBidder = (nextBidder + 1) % bidderCount;
             if (!withdrawn[nextBidder] && nextBidder != highestBidder) {
                 turn = nextBidder;
                 return;
@@ -50,13 +53,12 @@ public class Auction {
         }
         closed = true;
     }
-    private long minimumBidLong() {
+    public int getMinimumBid() {
         if (highestBidder == -1) {
             return OPENING_BID;
         }
-        return (long) price + MIN_INCREMENT;
+        return price + MIN_INCREMENT;
     }
-    public int getMinimumBid() { return (int) Math.min(Integer.MAX_VALUE, minimumBidLong()); }
     public int getTurn() { return turn; }
     public int getPrice() { return price; }
     public int getHighestBidder() { return highestBidder; }

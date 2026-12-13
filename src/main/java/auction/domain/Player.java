@@ -29,6 +29,6 @@ public class Player {
             throw new IllegalArgumentException("Invalid settlement.");
         }
         int balanceAfterPurchase = balance - price;
-        balance = Math.addExact(balanceAfterPurchase, resale);
+        balance = balanceAfterPurchase + resale;
     }
 }

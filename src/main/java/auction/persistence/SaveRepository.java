@@ -56,7 +56,7 @@ public class SaveRepository {
             }
             return GameSession.restore(header[0], TextFormat.decode(header[1]), Integer.parseInt(header[2]),
                     Integer.parseInt(header[3]), records);
-        } catch (IllegalArgumentException | ArithmeticException e) {
+        } catch (IllegalArgumentException e) {
             throw new IOException("Corrupt save: " + e.getMessage(), e);
         }
     }

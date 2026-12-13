@@ -22,7 +22,7 @@ public class ComputerBidder {
     }
     public int decideBid(int minimumBid) {
         // Switch once when bidding would commit more than 40% of the round budget.
-        if (!switched && minimumBid > budget * 4L / 10) {
+        if (!switched && minimumBid > budget * 40 / 100) {
             setStrategy(new CautiousStrategy());
             switched = true;
         }

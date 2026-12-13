@@ -36,6 +36,7 @@ classDiagram
         -boolean closed
         +placeBid(bidder, amount) void
         +withdraw(bidder) void
+        +getMinimumBid() int
         +result(round) AuctionRecord
     }
     class AuctionItem {
@@ -193,8 +194,10 @@ round<TAB>winner<TAB>winningBid<TAB>resaleValue<TAB>base64(identity)
 
 Winner: -1 unsold, 0 player, 1/2 computer. Unsold bid must be zero; other bids must be
 at least $50. Load validates UUID, names, field counts, numeric ranges, round sequence,
-next-round count, replay affordability, completion and exact balance. Arithmetic overflow
-is rejected. A missing save or corrupt save is an error, never an implicit new game.
+next-round count, replay affordability, completion and exact balance. A round record
+accepts a resale value from $1 to $600, the highest appraisal in the game. With at most
+ten rounds and a $50 opening bid, the player balance can reach at most $6,500.
+A missing or invalid save produces an error.
 
 Leaderboard:
 

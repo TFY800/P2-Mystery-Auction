@@ -1,6 +1,8 @@
 package auction.domain;
 
 public class ItemClues {
+    static final int MAX_GUIDE_VALUE = 600;
+
     private final String template;
     private final int size;
     private final int weight;

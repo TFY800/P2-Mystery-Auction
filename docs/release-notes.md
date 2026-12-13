@@ -1,3 +1,11 @@
+# Course-scope update
+
+- Use integer dollars for bids and settlement, and advance one bidder at a time.
+- Keep the 10-round rules, Strategy opponents, save format and leaderboard.
+- Reject saved appraisals above the $600 maximum and align the rules and UML with the code.
+
+See [verification](verification.md) for updated checks and the Maven environment limit.
+
 # v1.0.0 — Mystery Auction
 
 First complete Programming 2 release, 2026-11-06.
