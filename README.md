@@ -78,9 +78,11 @@ computer therefore actually changes behavior. `Auction` independently validates 
 
 ## Persistence
 
-Runtime files are ignored under `data/`: `save.txt` and `leaderboard.txt`.
-These are versioned UTF-8 tab-separated text files. Free text is Base64 encoded so names
-containing tabs, newlines or non-ASCII characters cannot break the format.
+Runtime files are ignored under `data/`: `save.tsv` and `leaderboard.tsv`.
+The files contain plain UTF-8 text with fields separated by tabs. Names may contain
+spaces and Unicode characters. Tabs and line breaks are rejected in names.
+This version uses new file names. Older `save.txt` and `leaderboard.txt` files
+are left on disk and are not loaded by this version.
 Save identity, balance, next round, session UUID and history are preserved. Loading
 replays the stored results to validate balance, affordability and sequence. It never
 silently creates a new game after an error. A save is replaced only after typing `yes`.

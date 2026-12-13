@@ -27,6 +27,8 @@ class GameRulesTest {
         assertTrue(s.getHistory().isEmpty());
         assertThrows(IllegalArgumentException.class, () -> new Player("  "));
         assertThrows(IllegalArgumentException.class, () -> new Player(null));
+        assertThrows(IllegalArgumentException.class, () -> new Player("Alice\tChen"));
+        assertThrows(IllegalArgumentException.class, () -> new Player("Alice\nChen"));
         assertThrows(IllegalArgumentException.class, () -> new Player("A", -1));
         assertThrows(IllegalArgumentException.class, () -> new Auction(null, 100, 100, 100));
         assertThrows(IllegalArgumentException.class, () -> new Auction(item(280), -1, 100, 100));

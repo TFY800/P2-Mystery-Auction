@@ -28,7 +28,7 @@ class ConsoleTest {
         assertTrue(first.contains("Name must be nonblank"));
         assertTrue(first.contains("whole-dollar")); assertTrue(first.contains("too small"));
         assertTrue(first.contains("Insufficient funds")); assertTrue(first.contains("Saved."));
-        assertTrue(Files.exists(directory.resolve("save.txt")));
+        assertTrue(Files.exists(directory.resolve("save.tsv")));
         StringBuilder input = new StringBuilder("l\nh\no\n");
         for (int i = 0; i < 9; i++) input.append("p\nw\n");
         input.append("q\n");
@@ -36,19 +36,19 @@ class ConsoleTest {
         assertTrue(second.contains("Next round: 2/10"));
         assertTrue(second.contains("Session complete. Final balance:"));
         assertTrue(second.contains("Leaderboard"));
-        assertEquals(2, Files.readAllLines(directory.resolve("leaderboard.txt")).size());
+        assertEquals(2, Files.readAllLines(directory.resolve("leaderboard.tsv")).size());
     }
     @Test void overwriteNeedsExplicitYes() throws Exception {
-        run("n\nFirst\ns\nq\n"); String original = Files.readString(directory.resolve("save.txt"));
+        run("n\nFirst\ns\nq\n"); String original = Files.readString(directory.resolve("save.tsv"));
         String cancelled = run("n\nSecond\ns\nno\ns\nno\n");
-        assertTrue(cancelled.contains("Save cancelled")); assertEquals(original, Files.readString(directory.resolve("save.txt")));
+        assertTrue(cancelled.contains("Save cancelled")); assertEquals(original, Files.readString(directory.resolve("save.tsv")));
         run("n\nSecond\ns\nyes\nq\n");
-        assertNotEquals(original, Files.readString(directory.resolve("save.txt")));
+        assertNotEquals(original, Files.readString(directory.resolve("save.tsv")));
     }
     @Test void missingAndCorruptLoadRemainVisible() throws Exception {
         assertTrue(run("l\nq\n").contains("missing"));
-        Files.writeString(directory.resolve("save.txt"), "broken");
+        Files.writeString(directory.resolve("save.tsv"), "broken");
         assertTrue(run("l\nq\n").contains("Corrupt save"));
-        assertEquals("broken", Files.readString(directory.resolve("save.txt")));
+        assertEquals("broken", Files.readString(directory.resolve("save.tsv")));
     }
 }

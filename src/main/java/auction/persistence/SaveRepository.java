@@ -29,12 +29,12 @@ public class SaveRepository {
         Path temporary = Files.createTempFile(path.getParent(), "save-", ".tmp");
         try {
             try (BufferedWriter writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
-                writer.write("MYSTERY-SAVE-1"); writer.newLine();
-                writer.write(session.getId() + "\t" + TextFormat.encode(session.getPlayer().getName()) + "\t"
+                writer.write("MYSTERY-SAVE-2"); writer.newLine();
+                writer.write(session.getId() + "\t" + session.getPlayer().getName() + "\t"
                         + session.getPlayer().getBalance() + "\t" + session.getNextRound()); writer.newLine();
                 for (AuctionRecord r : session.getHistory()) {
                     writer.write(r.getRound() + "\t" + r.getWinner() + "\t" + r.getWinningBid() + "\t"
-                            + r.getResaleValue() + "\t" + TextFormat.encode(r.getIdentity())); writer.newLine();
+                            + r.getResaleValue() + "\t" + r.getIdentity()); writer.newLine();
                 }
             }
             if (overwrite) Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING);
@@ -44,17 +44,21 @@ public class SaveRepository {
     public GameSession load() throws IOException {
         if (!exists()) throw new IOException("Save file is missing: " + path);
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-            if (!"MYSTERY-SAVE-1".equals(reader.readLine())) throw new IllegalArgumentException("Invalid save header.");
-            String[] header = TextFormat.fields(reader.readLine(), 4);
+            if (!"MYSTERY-SAVE-2".equals(reader.readLine())) throw new IllegalArgumentException("Invalid save header.");
+            String playerLine = reader.readLine();
+            if (playerLine == null) throw new IllegalArgumentException("Missing player data.");
+            String[] header = playerLine.split("\t", -1);
+            if (header.length != 4) throw new IllegalArgumentException("Invalid player data.");
             List<AuctionRecord> records = new ArrayList<>();
             String line;
             while ((line = reader.readLine()) != null) {
                 if (records.size() == 10) throw new IllegalArgumentException("Too many rounds.");
-                String[] f = TextFormat.fields(line, 5);
+                String[] f = line.split("\t", -1);
+                if (f.length != 5) throw new IllegalArgumentException("Invalid auction record.");
                 records.add(new AuctionRecord(Integer.parseInt(f[0]), Integer.parseInt(f[1]),
-                        Integer.parseInt(f[2]), Integer.parseInt(f[3]), TextFormat.decode(f[4])));
+                        Integer.parseInt(f[2]), Integer.parseInt(f[3]), f[4]));
             }
-            return GameSession.restore(header[0], TextFormat.decode(header[1]), Integer.parseInt(header[2]),
+            return GameSession.restore(header[0], header[1], Integer.parseInt(header[2]),
                     Integer.parseInt(header[3]), records);
         } catch (IllegalArgumentException e) {
             throw new IOException("Corrupt save: " + e.getMessage(), e);
