@@ -29,7 +29,6 @@ classDiagram
         -AuctionItem item
         -int[] budgets
         -boolean[] withdrawn
-        -List~BidRecord~ bids
         -int turn
         -int highestBidder
         -int price
@@ -62,10 +61,6 @@ classDiagram
         -String identity
         +getPlayerProfit() int
     }
-    class BidRecord {
-        -int bidder
-        -int amount
-    }
     class GameService {
         -ItemGenerator generator
         -ComputerBidder first
@@ -80,7 +75,6 @@ classDiagram
     GameSession "1" *-- "1" Player
     GameSession "1" *-- "0..10" AuctionRecord
     GameSession "1" --> "0..1" Auction : active
-    Auction "1" *-- "0..*" BidRecord
     Auction "1" --> "1" AuctionItem
     AuctionItem "1" *-- "1" ItemClues
     GameService "1" --> "2" ComputerBidder
@@ -158,7 +152,7 @@ classDiagram
 ## Decisions and invariants
 
 - Java 17, Maven, JUnit 5; no runtime dependencies.
-- All fields are private. Results/clues/bid records are immutable; collection getters
+- All fields are private. Round results and item clues are immutable; collection getters
   return copies. Only the session calls package-private player settlement.
 - Auction validates closed state, participant, withdrawal, turn, amount and affordability
   before mutation. Advancing scans once in turn order for a participant who has not withdrawn and is not the leader.

@@ -94,7 +94,7 @@ Loading an old save cannot add a second leaderboard entry for the same session U
 
 | Package | Responsibility |
 | --- | --- |
-| `auction.domain` | Auction rules, players, items, bid records and computer bidding strategies |
+| `auction.domain` | Auction rules, players, items, round results and computer bidding strategies |
 | `auction.service` | Round setup, item generation and computer turns |
 | `auction.persistence` | Saving, loading and the leaderboard |
 | `auction.ui` | Console menus and player input |

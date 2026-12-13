@@ -1,15 +1,11 @@
 package auction.domain;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Auction {
     public static final int OPENING_BID = 50;
     public static final int MIN_INCREMENT = 10;
     private final AuctionItem item;
     private final int[] budgets;
     private final boolean[] withdrawn = new boolean[3];
-    private final List<BidRecord> bids = new ArrayList<>();
     private int turn;
     private int highestBidder = -1;
     private int price;
@@ -31,7 +27,6 @@ public class Auction {
         validateActor(bidder);
         if (amount < getMinimumBid()) throw new InvalidBidException("Bid increase is too small.");
         if (amount > budgets[bidder]) throw new InvalidBidException("Insufficient funds.");
-        bids.add(new BidRecord(bidder, amount));
         price = amount;
         highestBidder = bidder;
         advance();
@@ -64,7 +59,6 @@ public class Auction {
     public int getHighestBidder() { return highestBidder; }
     public boolean isClosed() { return closed; }
     public AuctionItem getItem() { return item; }
-    public List<BidRecord> getBids() { return new ArrayList<>(bids); }
     public AuctionRecord result(int round) {
         if (!closed) throw new IllegalStateException("Auction is still open.");
         return new AuctionRecord(round, highestBidder, price, item.getHiddenValue(), item.getIdentity());

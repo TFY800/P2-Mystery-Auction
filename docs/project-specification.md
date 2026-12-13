@@ -25,8 +25,8 @@ Mystery Auction gives players a short decision-making game about evaluating inco
 | Encapsulation | Private fields; validated constructors; controlled payment and bidding methods |
 | Abstraction | BiddingStrategy interface |
 | Inheritance and runtime polymorphism | Two strategy implementations invoked through the interface; custom exception extends RuntimeException |
-| Relationships and multiplicities | Session/player/history; auction/item/bidders/bids |
-| Generic collections | Lists of auction records, bids and leaderboard entries |
+| Relationships and multiplicities | Session/player/history; auction/item and computer bidder/strategy |
+| Generic collections | Lists of auction results and leaderboard entries |
 | Sorting | History by profit; leaderboard by final balance |
 | Validation and custom exception | InvalidBidException; malformed console input handled separately |
 | Persistence | Save and restore game data; resource-safe file handling |
