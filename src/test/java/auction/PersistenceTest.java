@@ -33,7 +33,8 @@ class PersistenceTest {
                 "MYSTERY-SAVE-1\n" + id + "\tQQ==\t999\t1\n",
                 "MYSTERY-SAVE-1\n" + id + "\tQQ==\t1000\t2\n",
                 "MYSTERY-SAVE-1\n" + id + "\tQQ==\t1000\t1\nextra\n",
-                "MYSTERY-SAVE-1\n" + id + "\tQQ==\t1080\t2\n2\t0\t200\t280\tVG95\n"};
+                "MYSTERY-SAVE-1\n" + id + "\tQQ==\t1080\t2\n2\t0\t200\t280\tVG95\n",
+                "MYSTERY-SAVE-1\n" + id + "\tQQ==\t1551\t2\n1\t0\t50\t601\tVG95\n"};
         for (String text : invalid) {
             Files.writeString(file, text); assertThrows(IOException.class, saves::load, text);
             assertEquals(text, Files.readString(file));

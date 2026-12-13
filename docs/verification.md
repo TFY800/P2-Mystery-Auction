@@ -1,5 +1,15 @@
 # Verification evidence
 
+## Course-scope update
+
+The 2026-12-13 update passed all 20 tests and the cross-process JAR smoke script
+in a fresh checkout. Maven Central could not be resolved in the verification
+environment. The updated sources and tests were compiled with OpenJDK 21 targeting
+Java 17 class files, then run with the JUnit Platform console. The smoke script was
+run against a JAR packaged from those classes.
+
+## Original v1.0.0 verification
+
 Executed 2026-11-06 (Europe/Budapest), using Temurin **17.0.21+9** and Maven **3.9.11**
 on macOS arm64. Java 17 was installed under a task-local tools directory because the
 host initially had only Java 21; Maven was also installed locally. No runtime tools

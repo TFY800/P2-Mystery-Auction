@@ -18,7 +18,7 @@ Acceptance: clues are visible before bidding; hidden identity and appraisal rema
 
 As a player, I want to raise the bid or leave the auction so that I can control risk.
 
-Acceptance: a bid must be higher than the current price and within my balance; withdrawn participants cannot return; the highest bidder cannot raise their own bid; invalid actions leave state unchanged.
+Acceptance: an opening bid must be at least $50, later bids must raise the price by at least $10, and every bid must be within my balance; withdrawn participants cannot return; the highest bidder cannot raise their own bid; invalid actions leave state unchanged.
 
 ## US-04: Compete with computers
 

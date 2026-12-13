@@ -7,7 +7,8 @@ public class AuctionRecord {
     private final int resaleValue;
     private final String identity;
     public AuctionRecord(int round, int winner, int winningBid, int resaleValue, String identity) {
-        if (round < 1 || round > 10 || winner < -1 || winner > 2 || resaleValue < 1
+        if (round < 1 || round > 10 || winner < -1 || winner > 2
+                || resaleValue < 1 || resaleValue > ItemClues.MAX_GUIDE_VALUE
                 || identity == null || identity.isBlank()
                 || (winner == -1 ? winningBid != 0 : winningBid < Auction.OPENING_BID)) {
             throw new IllegalArgumentException("Invalid auction result.");
