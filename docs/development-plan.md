@@ -9,7 +9,7 @@
 - [x] Add cautious/aggressive strategies and demonstrate runtime replacement.
 - [x] Generate coherent item clues and uncertain opponent estimates.
 - [x] Complete a playable round and exactly-once settlement.
-- [x] Add 10-round sessions, history sorting and leaderboard.
+- [x] Add 10-round sessions and history sorting.
 - [x] Add save/load with corrupt-file handling and resource management.
 - [x] Add JUnit tests for invalid bids, settlement, closure and persistence.
 - [x] Verify a clean checkout; document actual build/run/test commands.

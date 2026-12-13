@@ -1,7 +1,7 @@
 package auction;
 
 import auction.domain.*;
-import auction.persistence.*;
+import auction.persistence.SaveRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
@@ -31,7 +31,8 @@ class PersistenceTest {
         String[] invalid = {"", "wrong", "MYSTERY-SAVE-2\n", "MYSTERY-SAVE-2\ninvalid\tAlice\t1000\t1\n",
                 "MYSTERY-SAVE-2\n" + id + "\t\t1000\t1\n",
                 "MYSTERY-SAVE-2\n" + id + "\tAlice\tExtra\t1000\t1\n",
-                "MYSTERY-SAVE-2\n" + id + "\tAlice\t999\t1\n",
+                "MYSTERY-SAVE-2\n" + id + "\tAlice\t-1\t1\n",
+                "MYSTERY-SAVE-2\n" + id + "\tAlice\t6501\t1\n",
                 "MYSTERY-SAVE-2\n" + id + "\tAlice\t1000\t2\n",
                 "MYSTERY-SAVE-2\n" + id + "\tAlice\t1000\t1\nextra\n",
                 "MYSTERY-SAVE-2\n" + id + "\tAlice\t1080\t2\n2\t0\t200\t280\tToy\n",
@@ -48,29 +49,5 @@ class PersistenceTest {
         assertFalse(saves.exists());
         assertThrows(IllegalArgumentException.class, () -> GameSession.restore(s.getId(), "A", 1000, 1,
                 List.of(new AuctionRecord(1, 0, 2000, 280, "Toy"))));
-    }
-    private GameSession completed(String name, boolean profit) {
-        GameSession session = new GameSession(name);
-        if (profit) GameRulesTest.win(session, 200, 280); else GameRulesTest.unsold(session);
-        while (!session.isComplete()) GameRulesTest.unsold(session);
-        return session;
-    }
-    @Test void leaderboardPersistsSortsAndDeduplicatesAfterLoading() throws IOException {
-        LeaderboardRepository scores = new LeaderboardRepository(directory.resolve("scores.txt"));
-        assertTrue(scores.load().isEmpty());
-        assertThrows(IllegalStateException.class, () -> scores.record(new GameSession("A")));
-        GameSession lower = completed("Low", false); GameSession higher = completed("高 Alice", true);
-        assertTrue(scores.record(lower)); assertTrue(scores.record(higher));
-        assertEquals(1080, scores.load().get(0).getBalance()); assertEquals("高 Alice", scores.load().get(0).getName());
-        SaveRepository saves = new SaveRepository(directory.resolve("save.tsv")); saves.save(higher, false);
-        assertTrue(saves.load().isComplete()); assertFalse(scores.record(saves.load()));
-        assertEquals(2, new LeaderboardRepository(directory.resolve("scores.txt")).load().size());
-    }
-    @Test void corruptLeaderboardIsNotOverwritten() throws IOException {
-        Path file = directory.resolve("scores.txt"); Files.writeString(file, "bad data");
-        LeaderboardRepository scores = new LeaderboardRepository(file);
-        assertThrows(IOException.class, scores::load);
-        assertThrows(IOException.class, () -> scores.record(completed("A", false)));
-        assertEquals("bad data", Files.readString(file));
     }
 }

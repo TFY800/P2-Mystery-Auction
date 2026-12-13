@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class GameSession {
+    private static final int MAX_BALANCE = 6500;
     private final String id;
     private final Player player;
     private final List<AuctionRecord> history = new ArrayList<>();
@@ -25,16 +26,16 @@ public class GameSession {
         if (records == null || records.size() > 10 || nextRound != records.size() + 1) {
             throw new IllegalArgumentException("Invalid saved round.");
         }
-        Player replay = new Player(name);
+        if (balance < 0 || balance > MAX_BALANCE) {
+            throw new IllegalArgumentException("Invalid saved balance.");
+        }
         for (int i = 0; i < records.size(); i++) {
             AuctionRecord r = records.get(i);
-            if (r == null || r.getRound() != i + 1 || replay.getBalance() < Auction.OPENING_BID) {
+            if (r == null || r.getRound() != i + 1) {
                 throw new IllegalArgumentException("Invalid saved history.");
             }
-            if (r.getWinner() == 0) replay.settle(r.getWinningBid(), r.getResaleValue());
         }
-        if (balance != replay.getBalance()) throw new IllegalArgumentException("Saved balance does not match history.");
-        return new GameSession(id, replay, records);
+        return new GameSession(id, new Player(name, balance), records);
     }
     public Auction startAuction(AuctionItem item) {
         if (isComplete() || activeAuction != null) throw new IllegalStateException("Cannot start another auction.");

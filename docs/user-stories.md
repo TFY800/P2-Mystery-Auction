@@ -44,8 +44,8 @@ As a player, I want to save between rounds so that I can continue later.
 
 Acceptance: restoring reproduces player balance, next round and history; missing or corrupt files produce a clear message; no round is settled twice.
 
-## US-08: Finish and compare
+## US-08: Finish the game
 
-As a player, I want a final result and leaderboard so that I can compare runs.
+As a player, I want to see my final balance when I finish the game.
 
-Acceptance: finish after 10 rounds or unaffordable opening bid; record each completed game once; sort scores by final balance; persist scores between program runs.
+Acceptance: finish after 10 rounds or unaffordable opening bid; display the player’s final balance.

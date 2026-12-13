@@ -24,7 +24,7 @@ Temurin 17.0.21 and Maven 3.9.11, including an isolated checkout. See [verificat
 
 ## Playing
 
-Main menu: `n` new game, `l` load, `b` leaderboard, `q` quit.
+Main menu: `n` new game, `l` load, `q` quit.
 Enter a nonblank name. Between rounds: `p` play, `h` chronological history,
 `o` history sorted by descending player profit, `s` save and return to the menu.
 During an auction, enter a whole-dollar bid or `w` to withdraw permanently.
@@ -37,7 +37,7 @@ Example (items and computer decisions vary):
 
 ```text
 Mystery Auction | Opening bid: $50 | Minimum increment: $10
-[n] New game  [l] Load  [b] Leaderboard  [q] Quit
+[n] New game  [l] Load  [q] Quit
 n
 Player name:
 Alice
@@ -61,8 +61,8 @@ bid, resale value, player profit and current balance; completion shows the final
 - Validated bids, fixed turns, highest-bidder skipping, permanent withdrawal and finite auctions.
 - Session-owned auctions and exactly-once settlement, including after load.
 - Ten-round sessions and an early-end check when funds are below the opening bid.
-- Chronological history and a separately sorted copy; persistent leaderboard sorted by final balance.
-- Between-round save/load, explicit overwrite confirmation, corrupt-data validation and session-ID score deduplication.
+- Chronological history and a separately sorted copy.
+- Between-round save/load, explicit overwrite confirmation, corrupt-data validation.
 - Private fields, validated constructors, custom domain exception and ordinary Java collections.
 - JUnit 5 tests with seeded randomness and temporary persistence directories.
 
@@ -78,17 +78,12 @@ computer therefore actually changes behavior. `Auction` independently validates 
 
 ## Persistence
 
-Runtime files are ignored under `data/`: `save.tsv` and `leaderboard.tsv`.
-The files contain plain UTF-8 text with fields separated by tabs. Names may contain
+The game stores progress in `data/save.tsv`, which Git ignores.
+The file contains plain UTF-8 text with fields separated by tabs. Names may contain
 spaces and Unicode characters. Tabs and line breaks are rejected in names.
-This version uses new file names. Older `save.txt` and `leaderboard.txt` files
-are left on disk and are not loaded by this version.
-Save identity, balance, next round, session UUID and history are preserved. Loading
-replays the stored results to validate balance, affordability and sequence. It never
-silently creates a new game after an error. A save is replaced only after typing `yes`.
-The game save writes directly to the save file. The leaderboard uses a temporary file followed by replacement.
-A leaderboard write failure offers retry or saving the completed session for later retry.
-Loading an old save cannot add a second leaderboard entry for the same session UUID.
+Loading checks the file format, balance range and round order before restoring the
+saved balance and history. Existing `MYSTERY-SAVE-2` saves still load. To replace a
+save, type `yes` when prompted.
 
 ## Source packages
 
@@ -96,7 +91,7 @@ Loading an old save cannot add a second leaderboard entry for the same session U
 | --- | --- |
 | `auction.domain` | Auction rules, players, items, round results and computer bidding strategies |
 | `auction.service` | Round setup, item generation and computer turns |
-| `auction.persistence` | Saving, loading and the leaderboard |
+| `auction.persistence` | Saving and loading game progress |
 | `auction.ui` | Console menus and player input |
 
 ## Documentation
@@ -115,7 +110,6 @@ Saves are between rounds, including before the first round; active auctions cann
 RNG state is not saved, so future items after loading may differ. One save slot; no encryption
 or tamper-proofing. Run only one process per data directory; concurrent writes and sudden
 power-loss durability are outside scope. An older save remains until explicitly overwritten.
-The score from the first completion of a UUID is retained if that older save is replayed.
 EOF between rounds exits without saving; EOF during an auction withdraws the player and
 settles that round. The minimum generated resale is $116, so ordinary play cannot fall below
 the $50 opening bid; the early-end condition is implemented and tested with a valid restored

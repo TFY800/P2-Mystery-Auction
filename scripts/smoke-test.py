@@ -25,10 +25,5 @@ with tempfile.TemporaryDirectory(prefix="mystery-auction-") as directory:
     second = run(directory, second_input)
     assert "Next round: 2/10" in second, second
     assert "Session complete. Final balance: $1000" in second, second
-    scores = Path(directory) / "data/leaderboard.tsv"
-    assert len(scores.read_text().splitlines()) == 2
-    third = run(directory, second_input)
-    assert "Session complete. Final balance: $1000" in third, third
-    assert len(scores.read_text().splitlines()) == 2, "Duplicate leaderboard entry"
     print("PASS: executable JAR new game, malformed/low/unaffordable bids, valid bid, withdrawal,")
-    print("save, cross-process load, both history views, 10-round completion and replay deduplication.")
+    print("save, cross-process load, both history views and 10-round completion.")
