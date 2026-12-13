@@ -22,11 +22,12 @@ public class LeaderboardRepository {
         List<ScoreEntry> scores = new ArrayList<>();
         if (!Files.exists(path)) return scores;
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-            if (!"MYSTERY-SCORES-1".equals(reader.readLine())) throw new IllegalArgumentException("Invalid leaderboard header.");
+            if (!"MYSTERY-SCORES-2".equals(reader.readLine())) throw new IllegalArgumentException("Invalid leaderboard header.");
             String line;
             while ((line = reader.readLine()) != null) {
-                String[] f = TextFormat.fields(line, 3);
-                ScoreEntry entry = new ScoreEntry(f[0], TextFormat.decode(f[1]), Integer.parseInt(f[2]));
+                String[] f = line.split("\t", -1);
+                if (f.length != 3) throw new IllegalArgumentException("Invalid score entry.");
+                ScoreEntry entry = new ScoreEntry(f[0], f[1], Integer.parseInt(f[2]));
                 for (ScoreEntry previous : scores) {
                     if (previous.getSessionId().equals(entry.getSessionId())) {
                         throw new IllegalArgumentException("Duplicate session in leaderboard.");
@@ -50,9 +51,9 @@ public class LeaderboardRepository {
         Path temporary = Files.createTempFile(path.getParent(), "scores-", ".tmp");
         try {
             try (BufferedWriter writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
-                writer.write("MYSTERY-SCORES-1"); writer.newLine();
+                writer.write("MYSTERY-SCORES-2"); writer.newLine();
                 for (ScoreEntry score : scores) {
-                    writer.write(score.getSessionId() + "\t" + TextFormat.encode(score.getName()) + "\t" + score.getBalance());
+                    writer.write(score.getSessionId() + "\t" + score.getName() + "\t" + score.getBalance());
                     writer.newLine();
                 }
             }

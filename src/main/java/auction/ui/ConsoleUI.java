@@ -20,8 +20,8 @@ public class ConsoleUI {
     private final GameService game;
     public ConsoleUI(Scanner scanner, Path data, Random random) {
         this.scanner = scanner;
-        saves = new SaveRepository(data.resolve("save.txt"));
-        leaderboard = new LeaderboardRepository(data.resolve("leaderboard.txt"));
+        saves = new SaveRepository(data.resolve("save.tsv"));
+        leaderboard = new LeaderboardRepository(data.resolve("leaderboard.tsv"));
         game = new GameService(random);
     }
     public static void main(String[] args) {

@@ -139,10 +139,8 @@ classDiagram
     ConsoleUI --> SaveRepository
     ConsoleUI --> LeaderboardRepository
     SaveRepository ..> GameSession : saves and restores
-    SaveRepository ..> TextFormat
     LeaderboardRepository ..> GameSession : records completed UUID once
     LeaderboardRepository "1" --> "0..*" ScoreEntry
-    LeaderboardRepository ..> TextFormat
     class ScoreEntry {
         -String sessionId
         -String name
@@ -154,7 +152,7 @@ classDiagram
 | --- | --- |
 | `auction.domain` | Players, items, auctions, session state, bidding strategies and bid validation errors |
 | `auction.service` | Round flow, random item generation, computer completion |
-| `auction.persistence` | Versioned save and leaderboard files, strict text encoding |
+| `auction.persistence` | Plain-text save and leaderboard files |
 | `auction.ui` | Scanner parsing, System.out menus and errors |
 
 ## Decisions and invariants
@@ -180,15 +178,16 @@ classDiagram
 
 ## Text file format
 
-UTF-8, LF or platform line endings, tab-separated fields. Base64 is used for free text,
-not encryption. Decoding rejects malformed Base64 or malformed UTF-8.
+The save.tsv and leaderboard.tsv files use plain UTF-8 text with tab-separated fields.
+Names and item identities may contain spaces and Unicode characters. Tabs and line
+breaks are rejected in these fields.
 
 Save:
 
 ```text
-MYSTERY-SAVE-1
-UUID<TAB>base64(name)<TAB>balance<TAB>nextRound
-round<TAB>winner<TAB>winningBid<TAB>resaleValue<TAB>base64(identity)
+MYSTERY-SAVE-2
+UUID<TAB>name<TAB>balance<TAB>nextRound
+round<TAB>winner<TAB>winningBid<TAB>resaleValue<TAB>identity
 ... up to 10 chronological result lines
 ```
 
@@ -202,8 +201,8 @@ A missing or invalid save produces an error.
 Leaderboard:
 
 ```text
-MYSTERY-SCORES-1
-UUID<TAB>base64(name)<TAB>finalBalance
+MYSTERY-SCORES-2
+UUID<TAB>name<TAB>finalBalance
 ```
 
 Missing leaderboard means an empty board; existing corrupt or duplicate-ID rows are errors.

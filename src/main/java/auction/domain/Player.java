@@ -9,8 +9,11 @@ public class Player {
     }
 
     public Player(String name, int balance) {
-        if (name == null || name.isBlank() || balance < 0) {
-            throw new IllegalArgumentException("Name must be nonblank and balance nonnegative.");
+        if (name == null || name.isBlank() || name.contains("\t") || name.contains("\n") || name.contains("\r")) {
+            throw new IllegalArgumentException("Name must be nonblank and contain no tabs or line breaks.");
+        }
+        if (balance < 0) {
+            throw new IllegalArgumentException("Balance must be nonnegative.");
         }
         this.name = name;
         this.balance = balance;

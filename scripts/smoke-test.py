@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory(prefix="mystery-auction-") as directory:
     second = run(directory, second_input)
     assert "Next round: 2/10" in second, second
     assert "Session complete. Final balance: $1000" in second, second
-    scores = Path(directory) / "data/leaderboard.txt"
+    scores = Path(directory) / "data/leaderboard.tsv"
     assert len(scores.read_text().splitlines()) == 2
     third = run(directory, second_input)
     assert "Session complete. Final balance: $1000" in third, third
