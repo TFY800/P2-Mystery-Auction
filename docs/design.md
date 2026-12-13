@@ -201,7 +201,7 @@ UUID<TAB>name<TAB>finalBalance
 
 Missing leaderboard means an empty board; existing corrupt or duplicate-ID rows are errors.
 Recording requires completion and checks UUIDs read from disk, so reload/retry is idempotent.
-Writes close a temporary sibling before moving it into place and remove temporary files in
+Leaderboard writes close a temporary sibling before moving it into place and remove temporary files in
 finally. This is a single-process local format; it does not claim crash-safe fsync or locking.
 
 ## Limitations
