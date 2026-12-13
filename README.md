@@ -86,7 +86,7 @@ are left on disk and are not loaded by this version.
 Save identity, balance, next round, session UUID and history are preserved. Loading
 replays the stored results to validate balance, affordability and sequence. It never
 silently creates a new game after an error. A save is replaced only after typing `yes`.
-Writes use a temporary file followed by replacement; try-with-resources closes files.
+The game save writes directly to the save file. The leaderboard uses a temporary file followed by replacement.
 A leaderboard write failure offers retry or saving the completed session for later retry.
 Loading an old save cannot add a second leaderboard entry for the same session UUID.
 

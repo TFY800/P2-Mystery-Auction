@@ -3,13 +3,11 @@ package auction.persistence;
 import auction.domain.AuctionRecord;
 import auction.domain.GameSession;
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,22 +22,23 @@ public class SaveRepository {
         if (session == null || !session.isBetweenRounds()) {
             throw new IllegalStateException("Save only between rounds.");
         }
-        if (!overwrite && exists()) throw new FileAlreadyExistsException(path.toString());
+
+        List<String> lines = new ArrayList<>();
+        lines.add("MYSTERY-SAVE-2");
+        lines.add(session.getId() + "\t" + session.getPlayer().getName() + "\t"
+                + session.getPlayer().getBalance() + "\t" + session.getNextRound());
+
+        for (AuctionRecord record : session.getHistory()) {
+            lines.add(record.getRound() + "\t" + record.getWinner() + "\t" + record.getWinningBid() + "\t"
+                    + record.getResaleValue() + "\t" + record.getIdentity());
+        }
+
         Files.createDirectories(path.getParent());
-        Path temporary = Files.createTempFile(path.getParent(), "save-", ".tmp");
-        try {
-            try (BufferedWriter writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
-                writer.write("MYSTERY-SAVE-2"); writer.newLine();
-                writer.write(session.getId() + "\t" + session.getPlayer().getName() + "\t"
-                        + session.getPlayer().getBalance() + "\t" + session.getNextRound()); writer.newLine();
-                for (AuctionRecord r : session.getHistory()) {
-                    writer.write(r.getRound() + "\t" + r.getWinner() + "\t" + r.getWinningBid() + "\t"
-                            + r.getResaleValue() + "\t" + r.getIdentity()); writer.newLine();
-                }
-            }
-            if (overwrite) Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING);
-            else Files.move(temporary, path);
-        } finally { Files.deleteIfExists(temporary); }
+        if (overwrite) {
+            Files.write(path, lines, StandardCharsets.UTF_8);
+        } else {
+            Files.write(path, lines, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
+        }
     }
     public GameSession load() throws IOException {
         if (!exists()) throw new IOException("Save file is missing: " + path);
