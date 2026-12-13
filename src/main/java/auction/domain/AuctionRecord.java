@@ -12,8 +12,11 @@ public class AuctionRecord {
                 || (winner == -1 ? winningBid != 0 : winningBid < Auction.OPENING_BID)) {
             throw new IllegalArgumentException("Invalid auction result.");
         }
-        this.round = round; this.winner = winner; this.winningBid = winningBid;
-        this.resaleValue = resaleValue; this.identity = identity;
+        this.round = round;
+        this.winner = winner;
+        this.winningBid = winningBid;
+        this.resaleValue = resaleValue;
+        this.identity = identity;
     }
     public int getRound() { return round; }
     public int getWinner() { return winner; }
@@ -22,7 +25,14 @@ public class AuctionRecord {
     public String getIdentity() { return identity; }
     public int getPlayerProfit() { return winner == 0 ? resaleValue - winningBid : 0; }
     @Override public String toString() {
-        String outcome = winner == -1 ? "Unsold" : winner == 0 ? "Player won" : "Computer " + winner + " won";
+        String outcome;
+        if (winner == -1) {
+            outcome = "Unsold";
+        } else if (winner == 0) {
+            outcome = "Player won";
+        } else {
+            outcome = "Computer " + winner + " won";
+        }
         return "Round " + round + ": " + outcome + " | " + identity + " | Bid: $" + winningBid
                 + " | Resale value: $" + resaleValue + " | Player profit: $" + getPlayerProfit();
     }

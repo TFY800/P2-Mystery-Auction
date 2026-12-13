@@ -1,4 +1,4 @@
-package auction.strategy;
+package auction.domain;
 
 public interface BiddingStrategy {
     // Return -1 to withdraw, otherwise propose the minimum legal bid.

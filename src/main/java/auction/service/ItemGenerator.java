@@ -14,8 +14,13 @@ public class ItemGenerator {
     }
     public AuctionItem generate() {
         int template = random.nextInt(templates.length);
-        ItemClues clues = new ItemClues(templates[template], 1 + random.nextInt(3), 1 + random.nextInt(20),
-                1 + random.nextInt(100), random.nextBoolean() ? "brass" : "wood", 1 + random.nextInt(5));
+        int size = 1 + random.nextInt(3);
+        int weight = 1 + random.nextInt(20);
+        int age = 1 + random.nextInt(100);
+        String material = random.nextBoolean() ? "brass" : "wood";
+        int condition = 1 + random.nextInt(5);
+
+        ItemClues clues = new ItemClues(templates[template], size, weight, age, material, condition);
         return new AuctionItem(clues, identities[template]);
     }
 }

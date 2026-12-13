@@ -3,7 +3,7 @@ package auction.ui;
 import auction.domain.Auction;
 import auction.domain.AuctionRecord;
 import auction.domain.GameSession;
-import auction.exception.InvalidBidException;
+import auction.domain.InvalidBidException;
 import auction.persistence.LeaderboardRepository;
 import auction.persistence.SaveRepository;
 import auction.persistence.ScoreEntry;

@@ -1,9 +1,7 @@
 package auction;
 
 import auction.domain.*;
-import auction.exception.InvalidBidException;
 import auction.service.*;
-import auction.strategy.*;
 import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Random;

@@ -88,6 +88,15 @@ Writes use a temporary file followed by replacement; try-with-resources closes f
 A leaderboard write failure offers retry or saving the completed session for later retry.
 Loading an old save cannot add a second leaderboard entry for the same session UUID.
 
+## Source packages
+
+| Package | Responsibility |
+| --- | --- |
+| `auction.domain` | Auction rules, players, items, bid records and computer bidding strategies |
+| `auction.service` | Round setup, item generation and computer turns |
+| `auction.persistence` | Saving, loading and the leaderboard |
+| `auction.ui` | Console menus and player input |
+
 ## Documentation
 
 - [Project specification and requirement mapping](docs/project-specification.md)
