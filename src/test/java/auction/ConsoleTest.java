@@ -35,8 +35,6 @@ class ConsoleTest {
         String second = run(input.toString());
         assertTrue(second.contains("Next round: 2/10"));
         assertTrue(second.contains("Session complete. Final balance:"));
-        assertTrue(second.contains("Leaderboard"));
-        assertEquals(2, Files.readAllLines(directory.resolve("leaderboard.tsv")).size());
     }
     @Test void overwriteNeedsExplicitYes() throws Exception {
         run("n\nFirst\ns\nq\n"); String original = Files.readString(directory.resolve("save.tsv"));

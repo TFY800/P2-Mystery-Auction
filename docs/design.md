@@ -131,22 +131,14 @@ classDiagram
     ConsoleUI --> GameService
     ConsoleUI --> GameSession
     ConsoleUI --> SaveRepository
-    ConsoleUI --> LeaderboardRepository
     SaveRepository ..> GameSession : saves and restores
-    LeaderboardRepository ..> GameSession : records completed UUID once
-    LeaderboardRepository "1" --> "0..*" ScoreEntry
-    class ScoreEntry {
-        -String sessionId
-        -String name
-        -int balance
-    }
 ```
 
 | Package | Responsibility |
 | --- | --- |
 | `auction.domain` | Players, items, auctions, session state, bidding strategies and bid validation errors |
 | `auction.service` | Round flow, random item generation, computer completion |
-| `auction.persistence` | Plain-text save and leaderboard files |
+| `auction.persistence` | Plain-text game saves |
 | `auction.ui` | Scanner parsing, System.out menus and errors |
 
 ## Decisions and invariants
@@ -167,12 +159,12 @@ classDiagram
   guide is intentionally simple enough for students/players to explain. Identity and appraisal
   accessors are package-private; the UI receives the revealed result only after auction closure.
 - New rounds reset each computer's budget to $1,000. There is no opponent cash ledger.
-- Sorting uses Comparator on copies for history; scores are returned sorted by final balance.
+- Sorting uses Comparator on a copy of the history to rank rounds by profit.
   Ties retain insertion/chronological order (stable List.sort).
 
 ## Text file format
 
-The save.tsv and leaderboard.tsv files use plain UTF-8 text with tab-separated fields.
+The save.tsv file uses plain UTF-8 text with tab-separated fields.
 Names and item identities may contain spaces and Unicode characters. Tabs and line
 breaks are rejected in these fields.
 
@@ -187,24 +179,12 @@ round<TAB>winner<TAB>winningBid<TAB>resaleValue<TAB>identity
 
 Winner: -1 unsold, 0 player, 1/2 computer. Unsold bid must be zero; other bids must be
 at least $50. Load validates UUID, names, field counts, numeric ranges, round sequence,
-next-round count, replay affordability, completion and exact balance. A round record
+next-round count and the saved balance range. A round record
 accepts a resale value from $1 to $600, the highest appraisal in the game. With at most
 ten rounds and a $50 opening bid, the player balance can reach at most $6,500.
 A missing or invalid save produces an error.
 
-Leaderboard:
-
-```text
-MYSTERY-SCORES-2
-UUID<TAB>name<TAB>finalBalance
-```
-
-Missing leaderboard means an empty board; existing corrupt or duplicate-ID rows are errors.
-Recording requires completion and checks UUIDs read from disk, so reload/retry is idempotent.
-Leaderboard writes close a temporary sibling before moving it into place and remove temporary files in
-finally. This is a single-process local format; it does not claim crash-safe fsync or locking.
-
 ## Limitations
 
 See README for one save slot, RNG continuation, EOF behavior, minimum appraisal,
-old-save replay, concurrency and fictional valuation limitations.
+concurrency and fictional valuation limitations.

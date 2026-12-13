@@ -15,8 +15,8 @@ Mystery Auction gives players a short decision-making game about evaluating inco
 7. If the player withdraws, computer bidders finish the auction normally. Their finite budgets and strictly increasing bids ensure termination.
 8. Money is not deducted on every bid. Only a player victory triggers payment and automatic resale. Apply settlement exactly once.
 9. Profit = appraisal value - winning bid. New balance = old balance + profit. Computer victories and unsold lots leave the player's money unchanged.
-10. End after 10 rounds, or early when the player cannot afford the minimum legal opening bid. Record the final score once.
-11. Save between rounds, including before the first round. Store the next round number, player and history. Loading checks the history and resumes at the next round with the saved balance.
+10. End after 10 rounds, or early when the player cannot afford the minimum legal opening bid. Display the final balance.
+11. Save between rounds, including before the first round. Store the next round number, player and history. Loading checks the history order and balance range before resuming the game.
 
 ## Requirement mapping (implemented)
 
@@ -26,8 +26,8 @@ Mystery Auction gives players a short decision-making game about evaluating inco
 | Abstraction | BiddingStrategy interface |
 | Inheritance and runtime polymorphism | Two strategy implementations invoked through the interface; custom exception extends RuntimeException |
 | Relationships and multiplicities | Session/player/history; auction/item and computer bidder/strategy |
-| Generic collections | Lists of auction results and leaderboard entries |
-| Sorting | History by profit; leaderboard by final balance |
+| Generic collections | A list of auction results |
+| Sorting | History by profit |
 | Validation and custom exception | InvalidBidException; malformed console input handled separately |
 | Persistence | Save and restore game data; resource-safe file handling |
 | Recognized design pattern | Strategy with documented participants and runtime replacement |
@@ -48,8 +48,8 @@ ends after ten results or when balance is below $50. Because generated resale is
 least $116, the early-end branch is reserved for future lower-value templates.
 
 `GameRulesTest` checks domain rules, estimates, runtime strategy replacement, termination,
-settlement and sorting. `PersistenceTest` checks text round trips, replay validation,
-missing/corrupt files and score deduplication. `ConsoleTest` exercises menus, malformed
+settlement and sorting. `PersistenceTest` checks text round trips, round and balance validation,
+and missing or corrupt saves. `ConsoleTest` exercises menus, malformed
 input, overwrite confirmation and full sessions. See [verification](verification.md).
 
 The repository URL still needs to be shared with the instructor by TFY800; no instructor

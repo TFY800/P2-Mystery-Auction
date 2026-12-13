@@ -1,6 +1,14 @@
 # Verification evidence
 
-## Course-scope update
+## Course submission update
+
+All 18 JUnit tests and the JAR smoke script passed after removing the separate
+leaderboard and simplifying save restoration. The smoke script starts a new JVM
+to load a save, visit both history views, and complete all ten rounds. OpenJDK 21
+compiled the sources and tests with Java 17 source and target settings. Maven
+Central could not be resolved in the verification environment.
+
+## Earlier course-scope update
 
 The 2026-12-13 update passed all 20 tests and the cross-process JAR smoke script
 in a fresh checkout. Maven Central could not be resolved in the verification

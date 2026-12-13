@@ -1,8 +1,9 @@
 # Course-scope update
 
 - Use integer dollars for bids and settlement, and advance one bidder at a time.
-- Keep the 10-round rules, Strategy opponents, save/load and leaderboard.
-- Store readable UTF-8 fields in new .tsv files. Older .txt files stay on disk.
+- Keep the 10-round rules, Strategy opponents and history sorted by profit.
+- Restore the saved balance directly and keep the existing save file format.
+- Store game progress in a readable UTF-8 TSV file.
 - Reject saved appraisals above the $600 maximum and align the rules and UML with the code.
 
 See [verification](verification.md) for updated checks and the Maven environment limit.

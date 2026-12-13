@@ -4,9 +4,7 @@ import auction.domain.Auction;
 import auction.domain.AuctionRecord;
 import auction.domain.GameSession;
 import auction.domain.InvalidBidException;
-import auction.persistence.LeaderboardRepository;
 import auction.persistence.SaveRepository;
-import auction.persistence.ScoreEntry;
 import auction.service.GameService;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -16,12 +14,10 @@ import java.util.Scanner;
 public class ConsoleUI {
     private final Scanner scanner;
     private final SaveRepository saves;
-    private final LeaderboardRepository leaderboard;
     private final GameService game;
     public ConsoleUI(Scanner scanner, Path data, Random random) {
         this.scanner = scanner;
         saves = new SaveRepository(data.resolve("save.tsv"));
-        leaderboard = new LeaderboardRepository(data.resolve("leaderboard.tsv"));
         game = new GameService(random);
     }
     public static void main(String[] args) {
@@ -36,7 +32,7 @@ public class ConsoleUI {
     public void run() {
         System.out.println("Mystery Auction | Opening bid: $50 | Minimum increment: $10");
         while (true) {
-            String command = read("[n] New game  [l] Load  [b] Leaderboard  [q] Quit");
+            String command = read("[n] New game  [l] Load  [q] Quit");
             if (command == null || command.equalsIgnoreCase("q")) return;
             try {
                 if (command.equalsIgnoreCase("n")) {
@@ -44,12 +40,11 @@ public class ConsoleUI {
                     if (name == null) return;
                     play(new GameSession(name));
                 } else if (command.equalsIgnoreCase("l")) play(saves.load());
-                else if (command.equalsIgnoreCase("b")) showLeaderboard();
                 else System.out.println("Unknown command.");
             } catch (IOException | IllegalArgumentException e) { System.out.println(e.getMessage()); }
         }
     }
-    private void play(GameSession session) throws IOException {
+    private void play(GameSession session) {
         while (!session.isComplete()) {
             System.out.println("Next round: " + session.getNextRound() + "/10 | Balance: $" + session.getPlayer().getBalance());
             String command = read("[p] Play round  [h] History  [o] History by profit  [s] Save and exit");
@@ -73,26 +68,6 @@ public class ConsoleUI {
             else System.out.println("Unknown command.");
         }
         System.out.println("Session complete. Final balance: $" + session.getPlayer().getBalance());
-        // Allow retrying a failed score write or saving the completed session.
-        while (true) {
-            try {
-                leaderboard.record(session); showLeaderboard(); return;
-            } catch (IOException e) {
-                System.out.println("Leaderboard failed: " + e.getMessage());
-                String retry = read("[r] Retry  [s] Save completed session and exit  [q] Return without recording");
-                if (retry == null || retry.equalsIgnoreCase("q")) return;
-                if (retry.equalsIgnoreCase("s")) {
-                    boolean overwrite = false;
-                    if (saves.exists()) {
-                        String answer = read("Overwrite existing save? Type yes to confirm:");
-                        if (answer == null || !answer.equalsIgnoreCase("yes")) continue;
-                        overwrite = true;
-                    }
-                    try { saves.save(session, overwrite); System.out.println("Saved completed session."); return; }
-                    catch (IOException saveError) { System.out.println("Save failed: " + saveError.getMessage()); }
-                }
-            }
-        }
     }
     private void playRound(GameSession session) {
         Auction auction = game.startRound(session);
@@ -110,9 +85,5 @@ public class ConsoleUI {
         }
         System.out.println(session.settle(auction));
         System.out.println("Balance: $" + session.getPlayer().getBalance());
-    }
-    private void showLeaderboard() throws IOException {
-        System.out.println("Leaderboard (highest final balance first):");
-        for (ScoreEntry score : leaderboard.load()) System.out.println(score);
     }
 }
