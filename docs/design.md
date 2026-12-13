@@ -151,12 +151,10 @@ classDiagram
 
 | Package | Responsibility |
 | --- | --- |
-| `auction.domain` | Player, clues/item, auction, immutable bid/result data, session, computer bidder |
-| `auction.strategy` | One policy interface and two implementations |
+| `auction.domain` | Players, items, auctions, session state, bidding strategies and bid validation errors |
 | `auction.service` | Round flow, random item generation, computer completion |
 | `auction.persistence` | Versioned save and leaderboard files, strict text encoding |
 | `auction.ui` | Scanner parsing, System.out menus and errors |
-| `auction.exception` | InvalidBidException extends RuntimeException |
 
 ## Decisions and invariants
 
@@ -164,7 +162,7 @@ classDiagram
 - All fields are private. Results/clues/bid records are immutable; collection getters
   return copies. Only the session calls package-private player settlement.
 - Auction validates closed state, participant, withdrawal, turn, amount and affordability
-  before mutation. Advancing considers only nonwithdrawn participants other than the leader.
+  before mutation. Advancing scans once in turn order for a participant who has not withdrawn and is not the leader.
 - Without a bid, three withdrawals close an unsold auction. With a leader, closure occurs
   when no other eligible participant remains. Every successful bid increases by at least $10;
   finite budgets bound the number of bids, and each participant can withdraw only once.

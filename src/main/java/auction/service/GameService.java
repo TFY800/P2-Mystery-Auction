@@ -3,8 +3,8 @@ package auction.service;
 import auction.domain.Auction;
 import auction.domain.ComputerBidder;
 import auction.domain.GameSession;
-import auction.strategy.AggressiveStrategy;
-import auction.strategy.CautiousStrategy;
+import auction.domain.AggressiveStrategy;
+import auction.domain.CautiousStrategy;
 import java.util.Random;
 
 public class GameService {
@@ -14,7 +14,8 @@ public class GameService {
     private ComputerBidder second;
     public GameService(Random random) {
         if (random == null) throw new IllegalArgumentException("Random is required.");
-        this.random = random; generator = new ItemGenerator(random);
+        this.random = random;
+        generator = new ItemGenerator(random);
     }
     public Auction startRound(GameSession session) {
         Auction auction = session.startAuction(generator.generate());
@@ -27,8 +28,11 @@ public class GameService {
             int bidder = auction.getTurn();
             ComputerBidder computer = bidder == 1 ? first : second;
             int proposal = computer.decideBid(auction.getMinimumBid());
-            if (proposal == -1) auction.withdraw(bidder);
-            else auction.placeBid(bidder, proposal);
+            if (proposal == -1) {
+                auction.withdraw(bidder);
+            } else {
+                auction.placeBid(bidder, proposal);
+            }
         }
     }
 }

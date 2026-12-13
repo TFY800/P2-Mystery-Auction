@@ -1,6 +1,5 @@
 package auction.domain;
 
-import auction.exception.InvalidBidException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,7 +18,8 @@ public class Auction {
         if (item == null || playerBudget < 0 || firstBudget < 0 || secondBudget < 0) {
             throw new IllegalArgumentException("Invalid auction.");
         }
-        this.item = item; budgets = new int[]{playerBudget, firstBudget, secondBudget};
+        this.item = item;
+        budgets = new int[]{playerBudget, firstBudget, secondBudget};
     }
     private void validateActor(int bidder) {
         if (closed) throw new InvalidBidException("Auction is closed.");
@@ -32,19 +32,30 @@ public class Auction {
         if ((long) amount < minimumBidLong()) throw new InvalidBidException("Bid increase is too small.");
         if (amount > budgets[bidder]) throw new InvalidBidException("Insufficient funds.");
         bids.add(new BidRecord(bidder, amount));
-        price = amount; highestBidder = bidder; advance();
+        price = amount;
+        highestBidder = bidder;
+        advance();
     }
     public void withdraw(int bidder) {
         validateActor(bidder);
         withdrawn[bidder] = true; advance();
     }
     private void advance() {
-        int eligible = 0;
-        for (int i = 0; i < 3; i++) if (!withdrawn[i] && i != highestBidder) eligible++;
-        if (eligible == 0) { closed = true; return; }
-        do { turn = (turn + 1) % 3; } while (withdrawn[turn] || turn == highestBidder);
+        for (int offset = 1; offset <= withdrawn.length; offset++) {
+            int nextBidder = (turn + offset) % withdrawn.length;
+            if (!withdrawn[nextBidder] && nextBidder != highestBidder) {
+                turn = nextBidder;
+                return;
+            }
+        }
+        closed = true;
     }
-    private long minimumBidLong() { return highestBidder == -1 ? OPENING_BID : (long) price + MIN_INCREMENT; }
+    private long minimumBidLong() {
+        if (highestBidder == -1) {
+            return OPENING_BID;
+        }
+        return (long) price + MIN_INCREMENT;
+    }
     public int getMinimumBid() { return (int) Math.min(Integer.MAX_VALUE, minimumBidLong()); }
     public int getTurn() { return turn; }
     public int getPrice() { return price; }

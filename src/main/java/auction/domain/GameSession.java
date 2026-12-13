@@ -10,9 +10,16 @@ public class GameSession {
     private final Player player;
     private final List<AuctionRecord> history = new ArrayList<>();
     private Auction activeAuction;
-    public GameSession(String name) { id = UUID.randomUUID().toString(); player = new Player(name); }
+
+    public GameSession(String name) {
+        id = UUID.randomUUID().toString();
+        player = new Player(name);
+    }
+
     private GameSession(String id, Player player, List<AuctionRecord> records) {
-        this.id = UUID.fromString(id).toString(); this.player = player; history.addAll(records);
+        this.id = UUID.fromString(id).toString();
+        this.player = player;
+        history.addAll(records);
     }
     public static GameSession restore(String id, String name, int balance, int nextRound, List<AuctionRecord> records) {
         if (records == null || records.size() > 10 || nextRound != records.size() + 1) {
@@ -39,8 +46,11 @@ public class GameSession {
             throw new IllegalStateException("No unsettled closed auction.");
         }
         AuctionRecord result = auction.result(getNextRound());
-        if (result.getWinner() == 0) player.settle(result.getWinningBid(), result.getResaleValue());
-        history.add(result); activeAuction = null;
+        if (result.getWinner() == 0) {
+            player.settle(result.getWinningBid(), result.getResaleValue());
+        }
+        history.add(result);
+        activeAuction = null;
         return result;
     }
     public String getId() { return id; }
